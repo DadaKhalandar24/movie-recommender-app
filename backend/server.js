@@ -227,14 +227,20 @@ function getMovieRecommendations(userInput) {
     classic: ['classic', 'old', 'vintage', '90s', '80s', 'retro']
   };
 
+  // Map category keys to the genre labels used in the movie catalogue.
+  const genreAliases = {
+    scifi: 'sci-fi'
+  };
+
   // Find matching movies
   let matchedMovies = [];
   
   // Check each category
   Object.entries(categories).forEach(([category, keywords]) => {
     if (keywords.some(keyword => input.includes(keyword))) {
+      const genreTerm = genreAliases[category] || category;
       const categoryMovies = allMovies.filter(movie => 
-        movie.genre.toLowerCase().includes(category) || 
+        movie.genre.toLowerCase().includes(genreTerm) || 
         movie.title.toLowerCase().includes(category)
       );
       matchedMovies = [...matchedMovies, ...categoryMovies];
