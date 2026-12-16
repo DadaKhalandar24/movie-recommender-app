@@ -3,6 +3,7 @@ const fastify = require('fastify')({
 });
 const cors = require('@fastify/cors');
 const sqlite3 = require('sqlite3').verbose();
+const { validateRecommendationInput } = require('./utils/validation');
 
 // Initialize database
 const db = new sqlite3.Database('./movies.db', (err) => {
@@ -48,14 +49,14 @@ fastify.get('/health', async (request, reply) => {
 
 // 🎥 GET RECOMMENDATIONS
 fastify.post('/recommend', async (request, reply) => {
-  const { userInput } = request.body;
-
-  if (!userInput || userInput.trim().length === 0) {
+  if (!validateRecommendationInput(request.body)) {
     return reply.code(400).send({ 
       error: 'Please describe what movies you like',
       example: 'Try: "sci-fi movies" or "romantic comedies from the 90s"'
     });
   }
+
+  const { userInput } = request.body;
 
   console.log(`📥 Received request: "${userInput}"`);
 
